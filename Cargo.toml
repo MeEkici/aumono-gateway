@@ -1,0 +1,115 @@
+[package]
+name = "gateway"
+version = "1.0.0"
+edition = "2021"
+# In edition 2024 `env::set_var` and `env::remove_var` are unsafe (edition guide, "Newly unsafe functions").
+# So after a migration each call needs an unsafe block with a SAFETY comment and a marker: `src/lib.rs` denies
+# `unsafe`, and the module `egress` forbids it.
+license = "LicenseRef-PolyForm-Strict-1.0.0"
+# Never published to crates.io: this is an end-user binary, distributed as a
+# package. `publish = false` also lets cargo-deny skip the license check for
+# this crate itself, so the dependency allow-list stays strict — a
+# noncommercial DEPENDENCY would still be rejected, and must be.
+publish = false
+rust-version = "1.89"
+
+[lib]
+# The doc comments are prose and no examples: rustdoc would compile indented paragraphs as tests. The tests are
+# the cells with `#[test]` in the library, in the program and in `tests/`.
+doctest = false
+
+[features]
+# By default there is no optional feature, so the release has no code that is only for tests.
+default = []
+# `mock-connector` adds a mock provider: `connector_mock.rs`, the field `mock` in the config, and the branches
+# `serve_mock_request` and `serve_mock_stream` in `proxy_ai_routes.rs`.
+#
+# It is ONLY for tests (`cargo test --features mock-connector`). `cli_test_helpers.rs::gateway_bin` hands it on to
+# the build of the program that the end-to-end cells start (in `target/<profile>/e2e-bin`).
+#
+# The mock branch leaves before `find_destination_id`, so it bypasses the allowlist and the second check of the
+# policy; that is why the release must not have it. Without the feature there is no field `mock`, and a config with
+# `[providers.mock]` is REFUSED and not silently ignored (`deny_unknown_fields` at `ProviderDescriptor`).
+mock-connector = []
+
+[dependencies]
+# With `zeroize` the intermediate values from the passphrase are zeroed, and `Block` has `Zeroize` for the matrix in
+# `key_root.rs::argon2_matrix`. The exact pin only lets a new version in after a new check.
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+# AES-256-GCM for the secret store. Without `alloc` and `getrandom`, since the store draws its randomness itself.
+# `zeroize` zeroes the key schedule and the key of GHASH. The exact pin only lets a new version in after a new check.
+aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "zeroize"] }
+# Named here for the exact pin and for the assertion about zeroing in `cli_boot.rs`, which names the type
+# `aes::Aes256`.
+aes = { version = "=0.9.4", features = ["zeroize"] }
+# AES-KW (NIST SP 800-38F, RFC 3394) for the root file. Without features it only needs `aes`, whose key schedule is
+# zeroed by the feature `zeroize` above. The exact pin only lets a new version in after a new check.
+aes-kw = { version = "=0.3.1", default-features = false }
+hkdf = "0.13"
+hmac = "0.13"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+toml = { version = "1", default-features = false, features = ["std", "serde", "parse"] }
+# With `zeroize` the state of SHA-256 is zeroed when it is dropped, in `hmac::Hmac` and `hkdf::Hkdf`
+# too.
+sha2 = { version = "0.11", default-features = false, features = ["zeroize"] }
+# TLS with AWS-LC, which has the key exchange that is safe against quantum computers. Without `tls12` there is no TLS
+# 1.2 in the program. The exact pin only lets a new version in after a new check. `.cargo/config.toml` ensures where
+# AWS-LC comes from.
+rustls = { version = "=0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
+# `http_client.rs::VERIFIED_SIGNATURES` names one by one the algorithms of this crate with which the client checks
+# signatures. rustls uses it with the same features, and the pin follows that of rustls.
+rustls-webpki = { version = "=0.103.17", default-features = false, features = ["aws-lc-rs"] }
+# From 1.16 on a last label in the form of a hex number (`0x…`, `0X…`) is no name of a server, and the rule for hosts
+# rests on that (`policy_schema.rs::CheckedHost`). The code only names the crate as `rustls::pki_types`; this entry
+# sets the lowest version.
+rustls-pki-types = "1.16"
+webpki-roots = "1"
+httparse = "1"
+# The default features include `zeroize`, which an assertion in `cli_boot.rs` ensures.
+ed25519-dalek = "=3.0.0"
+# The randomness of the system (`secret_store.rs::RandomSource`). With `std` an error of the system names its cause as
+# `std::io::Error` does, in the program as in the build for the tests, which has `std` through `proptest` anyway. The
+# exact pin only lets a new version in after a new check.
+getrandom = { version = "=0.4.4", features = ["std"] }
+# From 1.9 on: `optimization_barrier` (`key_root.rs::clear_stack_below`).
+zeroize = "1.9"
+# NFC of the passphrase before every derivation (UAX #15). Without `std` the crate reaches neither files nor the
+# network. The exact pin only lets a new version in after a new check.
+unicode-normalization = { version = "=0.1.26", default-features = false }
+
+[profile.release]
+panic = "abort"
+
+# The release checks for overflows in its own code as the debug build does (the cell
+# `an_overflow_panics_in_every_build` in `test_support.rs`): an overflow that was missed ends the program
+# (`panic = "abort"`) instead of going on with a wrong number. The dependencies keep the default of Cargo.
+[profile.release.package.gateway]
+overflow-checks = true
+
+# The builds for tests and development compile `argon2` with the same optimization as the release; otherwise each
+# derivation with the real parameters (`key_root.rs::passphrase_kek`) would take long. Parameters and keys are the same
+# (the known answers in `key_root_tests.rs`).
+[profile.dev.package.argon2]
+opt-level = 3
+
+[dev-dependencies]
+tempfile = "3"
+proptest = "1"
+
+[lints.rust]
+# The switches of the crates for cryptography in `.cargo/config.toml`, which `src/lib.rs` checks. A name with a typing
+# error would be reported there as unknown.
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(aes_backend, values("soft"))',
+    'cfg(polyval_backend, values("soft"))',
+    'cfg(sha2_backend, values("soft"))',
+    'cfg(curve25519_dalek_backend, values("serial"))',
+] }
+
+[lints.clippy]
+# A result that is dropped is a verdict that is dropped, so each place gives its reason (`#[expect(..., reason = ...)]`).
+# With `-D warnings` a marker without a finding fails as an expectation that is not fulfilled.
+let_underscore_must_use = "deny"
+unused_result_ok = "deny"

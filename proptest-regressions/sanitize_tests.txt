@@ -1,0 +1,12 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 401c881d5805c8eb784fe048ac612772fd72b4da9b2e6bd60335b931a5f39415 # shrinks to input = [32, 32, 128, 128, 128, 128, 32, 32, 32, 32, 32, 32, 32, 32, 32, 128, 128, 32, 128, 0, 0, 128, 128, 32, 32, 32, 128, 0, 0, 32, 128, 32, 128, 128, 32, 128, 128, 0, 128, 0, 128, 128]
+cc bbf1fb7600cbedccb1b0b6343f4b17bf2b9055149294e712efaffb122c84c002 # shrinks to input = "\u{7f}"
+cc 592341a885109f4d1bebe2f3888e43a45d4d24fb49e32c6781e929b7c5b8a53a # shrinks to input = [127]
+cc f27214fd5b0435ed63d15520e30a5ff2001d82a643ef9586e470055677c1dd2c # shrinks to input = [10]
+cc e4497576de91f7d17de6b14f28eb01ad061721558b3f76b2dbed16d20d710ac6 # shrinks to input = [128, 0, 128, 128, 128, 128, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 128, 128, 128, 0, 128, 128, 0, 0, 0, 0, 0, 127, 0, 0, 128, 128, 0, 0, 0, 0, 0, 0]
+cc 52ce6ac31b0c9122571212caa0c0adafa72258199ce93168f3adaef1dba3be3d # shrinks to input = [0, 128, 0, 128, 128, 128, 128, 0, 128, 128, 128, 128, 32, 128, 128, 128, 128, 0, 128, 128, 128, 32, 32, 32, 32, 32, 128, 128, 128, 32, 32, 128, 194, 128, 128, 128, 128, 128, 128, 128, 32, 0, 128, 128, 128, 128, 128, 128, 128, 32, 32, 128, 0]

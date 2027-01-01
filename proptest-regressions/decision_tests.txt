@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 15c2c72c86e64b7f9cae103cc764097a5cee488eacac92c69da788240cad2d6f # shrinks to action = "gateway.bind"
+cc af08097376715c960d2fa819a6cedd6766bce4f583cf9ce5abcfe8e0749b7909 # shrinks to action = "ai.request"
+cc aea2b39ea894679ddaa3ef43c65e6def924234f44d8c0e10846270cbcb524f73 # shrinks to action = "ai.request"
+cc a87bae14459c51d17e1c6d4b10f37f17b65080832426b7a3bbf91de9c143b623 # shrinks to action = "fs.list"

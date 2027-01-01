@@ -1,0 +1,7 @@
+# Every cell has a deadline: a cell that takes longer fails, and the children in its process group end with
+# it. There are no retries: a flaky cell is a finding.
+[profile.default]
+retries = 0
+test-threads = 4
+fail-fast = false
+slow-timeout = { period = "60s", terminate-after = 14 }

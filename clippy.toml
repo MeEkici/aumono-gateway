@@ -1,0 +1,61 @@
+# What is listed here may only be used where a marker allows it (`#[expect(clippy::disallowed_methods, reason = …)]`).
+#
+# Only `src/report.rs` writes to stdout and stderr, and there an error in writing never ends in a panic. `src/lib.rs`
+# forbids the macros that print, and this list the handles.
+#
+# An outgoing TCP socket is only made at a marker, whose reason says what is set at the socket.
+#
+# The whitelist of the environment only runs at one marker, before the first thread: `remove_var` next to a running
+# thread is undefined behavior.
+#
+# Argon2 only computes at one marker, where a slot keeps it to one instance in the process (K=1, I-54 R1).
+#
+# Only one marker reads who is at the other end of the Unix socket: the one `unsafe` block with `getsockopt`
+# (SO_PEERCRED) in `listener.rs`. For the door the account is in the tables of the kernel (`door.rs::kernel_verdict`,
+# without `unsafe`).
+#
+# Only two markers in `secret_store_input.rs` reach stdin. They read through a copy of the descriptor and never through
+# the buffer of the standard library, so nothing is read ahead, and no copy is left that is not zeroed.
+#
+# Only `src/test_support.rs` waits for a child, with a deadline (`output_within`); a child that does not end is killed
+# there and reaped. There are markers for the reaping after the kill, for the build of the program for the cells, and in
+# `tests/cross_module_sanitize.rs`, which cannot reach these helpers.
+#
+# A file is renamed only through `persist.rs::rename`, which carries the marker: it recognizes a
+# rename that happened although a network file system reports an error.
+disallowed-methods = [
+    { path = "std::process::Child::wait", reason = "a child is awaited only through test_support::output_within (deadline, kill and reap)" },
+    { path = "std::process::Child::wait_with_output", reason = "a child is awaited only through test_support::output_within (deadline, kill and reap)" },
+    { path = "std::process::Command::output", reason = "a child is awaited only through test_support::output_within (deadline, kill and reap)" },
+    { path = "std::process::Command::status", reason = "a child is awaited only through test_support::output_within (deadline, kill and reap)" },
+    { path = "std::io::stdin", reason = "stdin only through secret_store::stdin_unbuffered and stdin_is_terminal (no read-ahead, no unzeroed copy)" },
+    { path = "std::io::stdout", reason = "stdout only through crate::report (a write error must not panic)" },
+    { path = "std::io::stderr", reason = "stderr only through crate::report (a write error must not panic)" },
+    { path = "std::net::TcpStream::connect", reason = "an outgoing TCP socket arises only at a marked site" },
+    { path = "std::net::TcpStream::connect_timeout", reason = "an outgoing TCP socket arises only at a marked site" },
+    { path = "gateway::egress::enforce_env_whitelist", reason = "runs only at a marked site, before the first thread (remove_var next to a running thread is UB)" },
+    { path = "argon2::Argon2::hash_password_into", reason = "Argon2 runs only at the marked site, under the slot that keeps one instance per process" },
+    { path = "argon2::Argon2::hash_password_into_with_memory", reason = "Argon2 runs only at the marked site, under the slot that keeps one instance per process" },
+    { path = "argon2::Argon2::fill_memory", reason = "Argon2 runs only at the marked site, under the slot that keeps one instance per process" },
+    { path = "libc::getsockopt", reason = "the peer credentials are read only at the marked site (the one unsafe getsockopt block)" },
+    { path = "std::fs::rename", reason = "a file is renamed only through persist::rename (it recognizes a rename whose answer got lost)" },
+]
+
+# The macros that write directly. They are forbidden in the modules of the running daemon (`proxy` with its children, and
+# `door`), where only the output of the daemon writes (`state.output`), so no thread waits for a reader, except in the
+# hook of a panic (`src/abort.rs`). `src/lib.rs` allows them in the whole crate, and these two modules forbid them again.
+disallowed-macros = [
+    { path = "gateway::report::diag", reason = "the running daemon writes only through state.output" },
+    { path = "gateway::report::out", reason = "the running daemon writes only through state.output" },
+    { path = "gateway::report::prompt", reason = "the running daemon writes only through state.output" },
+]
+
+# HMAC only computes at two markers in `audit_hash.rs`: they make and check the HMAC of a record.
+disallowed-types = [
+    { path = "hmac::Hmac", reason = "an audit HMAC is computed or verified only at the two marked sites" },
+    { path = "hmac::HmacReset", reason = "an audit HMAC is computed or verified only at the two marked sites" },
+    { path = "hmac::SimpleHmac", reason = "an audit HMAC is computed or verified only at the two marked sites" },
+    { path = "hmac::SimpleHmacReset", reason = "an audit HMAC is computed or verified only at the two marked sites" },
+    { path = "hmac::block_api::HmacCore", reason = "an audit HMAC is computed or verified only at the two marked sites" },
+    { path = "hmac::block_api::HmacResetCore", reason = "an audit HMAC is computed or verified only at the two marked sites" },
+]

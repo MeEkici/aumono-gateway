@@ -1,0 +1,152 @@
+aumono gateway
+Copyright 2026 Mehmet Ekici (aumono) <aumono@proton.me>
+
+Licensed under the PolyForm Strict License 1.0.0. See the LICENSE file for the
+full terms and the licensor statement.
+
+    https://polyformproject.org/licenses/strict/1.0.0
+
+Noncommercial use is free of charge. Commercial use is permitted only with the
+written permission of the licensor: aumono@proton.me
+
+The PolyForm license covers the licensor's own work only. Every third-party
+component named below stays under its own license.
+
+-------------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+
+The software consists of two programs, the gateway and its graphical interface
+(gateway-gui). Both statically link Rust crates and the Rust standard library.
+
+The file THIRD-PARTY-LICENSES.txt, shipped alongside this file, names every
+component with its version and reproduces its copyright and license notices.
+This file gives an overview.
+
+1. Rust crates
+
+The dependency policy (cargo-deny) admits these licenses and no others:
+
+  gateway      MIT, Apache-2.0, BSD-3-Clause, ISC, Unicode-3.0, Unlicense,
+               CDLA-Permissive-2.0
+  gateway-gui  MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Unicode-3.0,
+               Zlib
+
+Where a crate offers a choice, only a license from this list is selected:
+
+  self_cell    Apache-2.0; GPL-2.0-only is not selected.
+  r-efi        MIT; LGPL-2.1-or-later is not selected. The crate is locked for
+               UEFI targets only and not linked on Linux.
+
+2. Code with terms of its own inside crates
+
+The license field of these crates does not name the following parts.
+THIRD-PARTY-LICENSES.txt also names the crates that are ports of other projects
+or contain parts of them, each with the license of its origin.
+
+  sctk-adwaita (gateway-gui)
+      By the crate's own note, the function rounded_headerbar_shape in
+      src/lib.rs derives from code under the Mozilla Public License 2.0. The
+      crate is used unmodified. Its source code is available free of charge in
+      the version named in THIRD-PARTY-LICENSES.txt:
+          https://crates.io/crates/sctk-adwaita
+          https://github.com/PolyMeilex/sctk-adwaita
+      License text: https://mozilla.org/MPL/2.0/
+
+  wayland-protocols-plasma (gateway-gui)
+      Some of its protocol descriptions are licensed LGPL-2.1-or-later. The
+      program contains only interface names, versions and argument types
+      generated from them. Their source is part of the crate:
+          https://crates.io/crates/wayland-protocols-plasma
+
+  accesskit (gateway-gui)
+      Derived in part from Chromium, Copyright 2018 The Chromium Authors,
+      BSD-3-Clause.
+
+  dpi (gateway-gui)
+      Mathematical functions from libm, MIT; holders in
+      THIRD-PARTY-LICENSES.txt.
+
+  winit, cursor-icon (gateway-gui)
+      Names and descriptions from specifications of the World Wide Web
+      Consortium, W3C Software and Document License.
+
+  skrifa, read-fonts (gateway-gui)
+      By the crates' own notes, parts of the reading, scaling and hinting of
+      fonts are ported from FreeType. This software is based in part of the
+      work of the FreeType Team. Portions of this software are copyright (c)
+      The FreeType Project (https://freetype.org). All rights reserved. The
+      FreeType Project License.
+
+  x11rb, x11rb-protocol (gateway-gui)
+      Generated from the descriptions of xcb-proto, Copyright (C) 2001-2006
+      Bart Massey, Jamey Sharp, and Josh Triplett, MIT.
+
+  aws-lc-sys (gateway)
+      AWS-LC: code from BoringSSL and OpenSSL, ISC and Apache-2.0, from
+      mlkem-native and mldsa-native, Apache-2.0 OR ISC OR MIT, from s2n-bignum,
+      Apache-2.0 OR ISC OR MIT-0, from fiat-crypto, MIT, and from the Jitter
+      Entropy library, Copyright (C) 2017 - 2025 Stephan Mueller, BSD-3-Clause;
+      the GPL, which that library also offers, is not selected.
+
+3. Files and algorithms that are not crates
+
+  Password list (gateway, gateway-gui)
+      100k-most-used-passwords-NCSC.txt from SecLists, unmodified,
+      https://github.com/danielmiessler/SecLists
+      Copyright (c) 2018 Daniel Miessler, MIT License, text at the end.
+      The list was published by the National Cyber Security Centre (UK) and is
+      based on data of Have I Been Pwned (https://haveibeenpwned.com).
+      Contains public sector information licensed under the Open Government
+      Licence v3.0:
+      https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+  Liberation Sans, Liberation Sans Bold, Liberation Mono (gateway-gui)
+      Digitized data copyright (c) 2010 Google Corporation with Reserved Font
+      Arimo, Tinos and Cousine.
+      Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation.
+      SIL Open Font License 1.1, unmodified; text in THIRD-PARTY-LICENSES.txt.
+
+  Calendar calculation (gateway, gateway-gui)
+      The algorithms civil_from_days and days_from_civil are by Howard Hinnant,
+      who donated them to the public domain:
+      https://howardhinnant.github.io/date_algorithms.html
+
+4. Rust standard library
+
+MIT OR Apache-2.0. The notices of the code it includes are in the file
+COPYRIGHT-library.html of the Rust toolchain; the package of the programs ships
+that file alongside this one.
+
+5. Libraries of the operating system
+
+Both programs load the GNU C library (LGPL-2.1-or-later) and libgcc_s
+(GPL-3.0-or-later with the GCC Runtime Library Exception 3.1) of the operating
+system at run time; the graphical interface also loads its window system and
+OpenGL libraries. None of them is part of this software.
+
+As every program linked with them, both programs contain the small start code
+of the GNU C library and of GCC, whose terms permit that for programs under any
+license; see THIRD-PARTY-LICENSES.txt, part 2.
+
+-------------------------------------------------------------------------------
+MIT License (SecLists)
+
+Copyright (c) 2018 Daniel Miessler
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

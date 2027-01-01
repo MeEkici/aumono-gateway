@@ -1,0 +1,25 @@
+# The crates for cryptography compute the same way on every CPU: AES, GHASH, SHA-2 and Curve25519 in software
+# and not with the instructions that a CPU happens to have. So what was tested here computes the same on
+# every other computer. If one of the switches is missing, `src/lib.rs` makes the build fail. The cost:
+# `docs/DEPENDENCIES.md` §48. `cargo doc` does not read `rustflags` and needs the same switches in
+# `rustdocflags`.
+
+[build]
+rustflags = [
+    '--cfg=aes_backend="soft"',
+    '--cfg=polyval_backend="soft"',
+    '--cfg=sha2_backend="soft"',
+    '--cfg=curve25519_dalek_backend="serial"',
+]
+rustdocflags = [
+    '--cfg=aes_backend="soft"',
+    '--cfg=polyval_backend="soft"',
+    '--cfg=sha2_backend="soft"',
+    '--cfg=curve25519_dalek_backend="serial"',
+]
+
+# AWS-LC only comes from the pinned crate. Otherwise its build script first looks for one of the system and
+# links that, and the program would depend on the computer that builds it. `force` also overrides a variable
+# from outside.
+[env]
+AWS_LC_SYS_USE_SYSTEM = { value = "0", force = true }

@@ -1,0 +1,17 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 5ad747077413f7475dfe110c078ae8fdac483fab21c20a4a872bdb4e4c658676 # shrinks to g = GenHead { line: "POST /action/execute HTTP/1.1", headers: [("Host", "gateway"), ("Content-Length", "0"), ("Upgrade", "aumono-tunnel/1"), ("Connection", "close, upgrade"), ("Upgrade", "aumono-tunnel/1")], trailer: [] }
+cc 8ce0f8976303ef5b0b43b3ff48969615d82664dd7f855c86b5b0847f565cb3c5 # shrinks to g = GenHead { line: "POST /action/execute HTTP/1.1", headers: [("Host", "gateway"), ("Connection", "upgrade"), ("Connection", "upgrade"), ("Connection", ""), ("Content-Length", "0")], trailer: [] }
+cc bea423956a38cb827089df417f678a8976bc244c7779fc9b01339217080903f5 # shrinks to g = GenHead { line: "GET /status HTTP/1.1", headers: [("Host", "gateway"), ("Content-Length", "1")], trailer: [] }
+cc 9a32fd86c1f714c85df0ff60f2f656da74ba1be826fbbfa9a9963c56042d215c # shrinks to g = GenHead { line: "GET /audit/query?limit=501 HTTP/1.1", headers: [("Host", "gateway")], trailer: [] }
+cc 642df0637f7e91ac73f27f983dae8f42bd32fb4385be22cfa00659bb1b6cd858 # shrinks to g = GenHead { line: "POST /admin/kill-switch/trigger HTTP/1.1", headers: [("Authorization", "Bearer a00aaa00aa00a00aaa0aaa000aa00000aaa0a00aa00aa0000a0aa000000a0a")], trailer: [] }
+cc f195d6ae22bf499e94b2ecfec73920acf660b322f57569b1164d56039d722459 # shrinks to g = GenHead { line: "GET /status HTTP/1.1", headers: [("Host", "gateway")], trailer: [] }
+cc df4baefdfa4c05065105f098c4b63f06f65ca083702492650f825797e95fd74f # shrinks to g = GenHead { line: "POST /admin/session/unlock HTTP/1.1", headers: [("Host", "gateway"), ("Content-Length", " 0 "), ("Connection", "upgrade"), ("Upgrade", "aumono-session/1")], trailer: [] }
+cc 1b6e33302148ba5ea01806f748fb5193aeba88a561f34c698e6f3c6082ad2744 # shrinks to g = GenHead { line: "POST /admin/session/unlock?x HTTP/1.1", headers: [("Content-Length", "0"), ("Host", "gateway")], trailer: [] }
+cc 291fa7bd599c134d5feeaefabdb52a107f14aa867aec4a4a6a4905c484b673c0 # shrinks to g = GenHead { line: "post /action/execute HTTP/1.1", headers: [("Host", "gateway"), ("Content-Length", " 0 ")], trailer: [] }
+cc a69346a88c70244674ea847b1bdf2879ae8db166b9014aefbf85a14ca55133b4 # shrinks to g = GenHead { line: "GET /audit/query HTTP/1.1", headers: [("Authorization", "Bearer 0a00a0000a0aaaa0aaa0aaa00aaa0aaa00a00a0a000aaaa00a000a0a00a0aa00"), ("Authorization", "Bearer 000a0000a0aaa0aa000000a00a00aa0000aa000000aa0a000aaa0000a0a0aaaa"), ("Host", "gateway")], trailer: [] }
+cc 336d1eb79b9f6d79f90fff137bc2a5658af974ddcbaf855b298fcf9f25b0db48 # shrinks to g = GenHead { line: "POST /action/execute HTTP/1.1", headers: [("Host", "gateway"), ("Content-Length", "20000000000000000000")], trailer: [] }
